@@ -173,7 +173,8 @@ begin
   if v is null then
     raise exception 'conflict' using errcode = 'P0001', hint = 'Someone else changed the settings. Reload to see their changes.';
   end if;
-  update public.doc_counters c set next = greatest(c.next, coalesce((p_data #>> array['numbering', case c.kind when 'quote' then 'nextQuote' when 'invoice' then 'nextInvoice' else 'nextReceipt' end])::integer, 1));
+  update public.doc_counters c set next = greatest(c.next, coalesce((p_data #>> array['numbering', case c.kind when 'quote' then 'nextQuote' when 'invoice' then 'nextInvoice' else 'nextReceipt' end])::integer, 1))
+    where true;
   return v;
 end $$;
 
@@ -217,7 +218,8 @@ begin
   end loop;
   insert into public.app_settings (id, data, updated_by) values (1, p_settings, public.current_email())
     on conflict (id) do update set data = excluded.data, version = public.app_settings.version + 1, updated_at = now(), updated_by = excluded.updated_by;
-  update public.doc_counters c set next = greatest(c.next, coalesce((p_settings #>> array['numbering', case c.kind when 'quote' then 'nextQuote' when 'invoice' then 'nextInvoice' else 'nextReceipt' end])::integer, 1));
+  update public.doc_counters c set next = greatest(c.next, coalesce((p_settings #>> array['numbering', case c.kind when 'quote' then 'nextQuote' when 'invoice' then 'nextInvoice' else 'nextReceipt' end])::integer, 1))
+    where true;
 end $$;
 
 create or replace function public.delete_demo_projects()
